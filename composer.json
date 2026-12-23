@@ -14,5 +14,9 @@
             "email": "nateoguns.work@gmail.com"
         }
     ],
-    "require": {}
+    "require": {
+        "php": ">=7.3",
+        "ext-curl": "*",
+        "ext-json": "*"
+    }
 }

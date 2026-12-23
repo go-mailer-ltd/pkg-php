@@ -7,41 +7,21 @@ use Exception;
 class Contact
 {
   protected $api_key;
-  protected $base_url = 'https://api.go-mailer.com';
 
-  function __construct($api_key)
+  public function __construct($api_key)
   {
     $this->api_key = $api_key;
   }
 
-  public function synchronize($email, $data = [])
+  public function synchronize($email, array $data = [], $idempotency_key = null)
   {
     if (!$email) {
-      throw new Exception('No email specified');
-    } elseif (!$data) {
-      throw new Exception('No user data specified');
-    };;
-
-    $curl = curl_init();
-    $body = $data;
-    $body['email'] = $email;
-    $headers = ['Authorization: Bearer ' . $this->api_key];
-
-    curl_setopt($curl, CURLOPT_URL, $this->base_url . '/v1/contacts');
-    curl_setopt($curl, CURLOPT_POST, 1);
-    curl_setopt($curl, CURLOPT_POSTFIELDS, http_build_query($body));
-    curl_setopt($curl, CURLOPT_HTTPHEADER, $headers);
-    curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
-
-    $response = curl_exec($curl);
-    if (curl_errno($curl)) {
-      echo 'CURL ERROR: ' . curl_error($curl);
-      return null;
+      throw new Exception('Email is required.');
+    }
+    if (!$data) {
+      throw new Exception('User data is required.');
     }
 
-    $json_data = json_decode($response, JSON_PRETTY_PRINT);
-    curl_close($curl);
-
-    return $json_data;
+    return Request::post($this->api_key, '/contacts', array_merge($data, ['email' => $email]), $idempotency_key);
   }
 }

@@ -24,4 +24,14 @@ class Client
   {
     return new Mailing($this->api_key);
   }
+
+  function sms()
+  {
+    return new SMS($this->api_key);
+  }
+
+  function whatsapp()
+  {
+    return new WhatsApp($this->api_key);
+  }
 }
