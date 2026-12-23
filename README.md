@@ -27,93 +27,69 @@ Once the composer.json file is created you can run composer install for the init
 
 ### **Basic Usage**
 <hr>
-Remember to include the Composer autoloader in your application:
 
-    <?php
-      require_once 'vendor/autoload.php';
+Use your **private API key**, from Settings > Developer in your Go-Mailer account. Keep it on your server: never put it in a website or app.
 
-      // Application code...
-    ?>
-    
-Configure your API access keys:
+```php
+<?php
+require_once 'vendor/autoload.php';
 
-    </php
-      use GoMailer\GoMailer\Client;
-      
-      $client = new Client('YOUR_API_KEY');
-    ?>
-    
-### **Utilization**
-<hr>
+use GoMailer\GoMailer\Client;
+
+$client = new Client('YOUR_PRIVATE_API_KEY');
+```
 
 #### **Synchronize contacts**
-You are able seamlessly synchronize your user's data with Go-Mailer. This helper would create a new Go-Mailer contact if none exists with the specified email address OR it will update the Go-Mailer contact with the necessary data if a Go-Mailer contact exists with the specified email.
+Creates the contact, or updates the one with this email address. You can store any custom attribute.
 
-**NOTE:**
-* Go-Mailer contacts are uniquely identified by their email address in order to avoid duplicate communications.
-* You can store any custom attribute.  
-```
-<?php
-  use GoMailer\GoMailer\Client;
-  
-  $client = new Client('YOUR_API_KEY');
-  
-  $data = [
-    'firstname': 'John',
-    'lastname': 'Doe,
-    'last_login': '12-12-2024T12:12:12:0000Z'
-  ];
-  $response = $client->contacts()->synchronize(<email_address>, $data);
-  
-  if ($response['status_code'] === 200) {
-    // handle success
-  }
-?>  
-```
-You can find more information [here](https://go-mailer.com/developers/reference/contacts)
+```php
+$response = $client->contacts()->synchronize('johndoe@example.com', [
+  'firstname' => 'John',
+  'lastname' => 'Doe',
+  'plan' => 'gold',
+]);
 
+if ($response['status_code'] !== 200) {
+  echo $response['error'];
+}
+```
+
+[Contacts reference](https://go-mailer.com/developers/reference/contacts)
 
 #### **Send a transactional email**
-Quickly and reliably send transactional emails to your users using Go-Mailer. This helper would send a transactional email to the specified recipient.
+The recipient doesn't have to be a contact.
 
-**NOTE:**
-* If no Go-Mailer contact exists for the specified email address, a new one will be created.  
-
+```php
+$client->mailing()->send_transactional_email('BIRTHDAY_EMAIL', 'johndoe@example.com', ['firstname' => 'John']);
 ```
-  <?php
-    use GoMailer\GoMailer\Client;
-    
-    $client = new Client('YOUR_API_KEY');
-    $response = $client->mailing()->send_transactional_email(<template_code>, <recipient_email>, <context data>, <html markup>, <attachments>, <bcc email>);
-    
-    if ($response['status_code'] === 200) {
-      // handle success
-    }
-  ?>  
+
+[Transactional email reference](https://go-mailer.com/developers/reference/transactionals)
+
+#### **Send a transactional SMS or WhatsApp message**
+```php
+$client->sms()->send('BIRTHDAY_SMS', '234xxxxxxxxxx', ['firstname' => 'John']);
+$client->whatsapp()->send('ORDER_SHIPPED', '234xxxxxxxxxx', ['firstname' => 'John']);
 ```
-You can find more information [here](https://go-mailer.com/developers/reference/transactionals)
 
-
+[SMS reference](https://go-mailer.com/developers/reference/sms) and [WhatsApp reference](https://go-mailer.com/developers/reference/whatsapp)
 
 #### **Notify Go-Mailer of an event**
-Notify Go-Mailer of an event that has occured on your application. This is useful to react to such events such as sending a transactional email, SMS messages etc. You need to pass the event code, the affected user's email and all other relevent context data around the event occurence.
+Starts the automations listening for the event. An event code that doesn't exist yet is created.
 
-**NOTE:**
-* A new event will be created on your Go-Mailer account the event code does not exist.  
+```php
+$client->automation()->trigger_event('makes_purchase', 'johndoe@example.com', ['item' => 'iPhone']);
+```
 
+[Automation events reference](https://go-mailer.com/developers/reference/automations)
+
+#### **Retry safely**
+Pass an idempotency key, any text unique to the operation such as your order ID. If you repeat the call with the same key within 24 hours, the message is sent only once.
+
+```php
+$client->sms()->send('BIRTHDAY_SMS', '234xxxxxxxxxx', [], null, 'order-10293');
 ```
-  <?php
-    use GoMailer\GoMailer\Client;
-    
-    $client = new Client('YOUR_API_KEY');
-    $response = $client->automation()->trigger_event(<event_code>, <user_email>, <context data>);
-    
-    if ($response['status_code'] === 200) {
-      // handle success
-    }
-  ?>  
-```
-You can find more information [here](https://go-mailer.com/developers/reference/automations)
+
+A request that can't reach Go-Mailer throws an exception.
 
 ### **License**
 <hr>
